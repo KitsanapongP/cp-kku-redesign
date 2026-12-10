@@ -1,5 +1,7 @@
 const menuToggle = document.querySelector(".menu-toggle");
 const menuPanel = document.querySelector(".menu-panel");
+const primaryNav = document.querySelector(".primary-nav");
+const primaryNavItems = [...document.querySelectorAll(".nav-item")];
 const searchToggle = document.querySelector(".search-toggle");
 const searchPanel = document.querySelector(".search-panel");
 const searchInput = document.querySelector("#site-search");
@@ -13,10 +15,68 @@ const chatInput = chatForm.querySelector("input");
 function closeOverlays() {
   menuPanel.hidden = true;
   searchPanel.hidden = true;
+  primaryNavItems.forEach((item) => {
+    item.classList.remove("is-open");
+    item.querySelector(".nav-trigger").setAttribute("aria-expanded", "false");
+  });
   menuToggle.setAttribute("aria-expanded", "false");
   menuToggle.setAttribute("aria-label", "เปิดเมนู");
   searchToggle.setAttribute("aria-expanded", "false");
 }
+
+primaryNav.addEventListener("pointerover", (event) => {
+  const activeItem = event.target.closest(".nav-item");
+  if (!activeItem) return;
+  primaryNavItems.forEach((item) => {
+    if (item !== activeItem) {
+      item.classList.remove("is-open");
+      item.querySelector(".nav-trigger").setAttribute("aria-expanded", "false");
+    }
+  });
+  activeItem.querySelector(".nav-trigger").setAttribute("aria-expanded", "true");
+});
+
+primaryNav.addEventListener("click", (event) => {
+  const trigger = event.target.closest(".nav-trigger");
+  if (!trigger) return;
+  const activeItem = trigger.closest(".nav-item");
+  const opening = !activeItem.classList.contains("is-open");
+  primaryNavItems.forEach((item) => {
+    const isOpen = item === activeItem && opening;
+    item.classList.toggle("is-open", isOpen);
+    item.querySelector(".nav-trigger").setAttribute("aria-expanded", String(isOpen));
+  });
+});
+
+primaryNav.addEventListener("pointerout", (event) => {
+  if (primaryNav.contains(event.relatedTarget)) return;
+  primaryNavItems.forEach((item) => {
+    if (!item.classList.contains("is-open")) {
+      item.querySelector(".nav-trigger").setAttribute("aria-expanded", "false");
+    }
+  });
+});
+
+primaryNav.addEventListener("focusin", (event) => {
+  const activeItem = event.target.closest(".nav-item");
+  if (!activeItem) return;
+  primaryNavItems.forEach((item) => {
+    if (item !== activeItem) {
+      item.classList.remove("is-open");
+      item.querySelector(".nav-trigger").setAttribute("aria-expanded", "false");
+    }
+  });
+  activeItem.querySelector(".nav-trigger").setAttribute("aria-expanded", "true");
+});
+
+primaryNav.addEventListener("focusout", (event) => {
+  if (primaryNav.contains(event.relatedTarget)) return;
+  primaryNavItems.forEach((item) => {
+    if (!item.classList.contains("is-open")) {
+      item.querySelector(".nav-trigger").setAttribute("aria-expanded", "false");
+    }
+  });
+});
 
 menuToggle.addEventListener("click", () => {
   const opening = menuPanel.hidden;
@@ -36,6 +96,12 @@ searchToggle.addEventListener("click", () => {
 
 document.addEventListener("click", (event) => {
   if (!event.target.closest(".site-header")) closeOverlays();
+  if (event.target.closest(".primary-nav .nav-dropdown a")) {
+    primaryNavItems.forEach((item) => {
+      item.classList.remove("is-open");
+      item.querySelector(".nav-trigger").setAttribute("aria-expanded", "false");
+    });
+  }
   if (event.target.closest(".menu-panel a")) {
     menuPanel.hidden = true;
     menuToggle.setAttribute("aria-expanded", "false");
@@ -138,7 +204,7 @@ function answerFor(question) {
   if (q.includes("ติดต่อ") || q.includes("โทร") || q.includes("อีเมล")) return "ติดต่อวิทยาลัยได้ที่ 043 009 700 ต่อ 44463 หรือ 50525 และอีเมล computing.kku@kku.ac.th ค่ะ";
   if (q.includes("ข่าว") || q.includes("ประชาสัมพันธ์")) return "ดูข่าวประชาสัมพันธ์และกิจกรรมล่าสุดได้ในส่วน “ข่าวสารจากวิทยาลัย” หรือเปิดเว็บไซต์ CP KKU เพื่อดูข่าวทั้งหมดค่ะ";
   if (q.includes("สมัคร") || q.includes("รับเข้า")) return "รายละเอียดการรับเข้าและกำหนดการอาจเปลี่ยนไปในแต่ละรอบ แนะนำให้ตรวจประกาศล่าสุดจากเว็บไซต์วิทยาลัยค่ะ";
-  return "ขอบคุณสำหรับคำถามค่ะ ต้นแบบนี้สาธิตรูปแบบแชตบอต เมื่อเชื่อมต่อ LLM แล้ว ผู้ช่วยจะตอบจากข้อมูลของวิทยาลัยได้โดยตรง";
+  return "ขอบคุณสำหรับคำถามค่ะ ตอนนี้เป็นเพียงตัวอย่างการสนทนาเท่านั้น ยังไม่ได้เชื่อมต่อกับระบบจริง หากต้องการข้อมูลเพิ่มเติม แนะนำให้ตรวจสอบจากเว็บไซต์วิทยาลัยโดยตรงค่ะ";
 }
 
 function sendQuestion(question) {
